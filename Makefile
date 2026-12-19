@@ -1,5 +1,5 @@
 CC      ?= gcc
-CFLAGS  ?= -std=gnu99 -O2 -Wall -Wextra -Isrc
+CFLAGS  ?= -std=gnu99 -O2 -Isrc
 LDFLAGS ?=
 
 ARCH      := $(shell dpkg --print-architecture 2>/dev/null || echo i386)
