@@ -51,8 +51,22 @@ make
 ./poly_strike
 ```
 
-Зависимости: `gcc`, `make`, `pkg-config`, `libsdl2-dev`, `libgl1-mesa-dev`,
-`libglu1-mesa-dev`.
+Зависимости: `gcc`, `make`, `pkg-config`, `libsdl2-dev`, `libgl1-mesa-dev`.
+GLU не нужен — `gluLookAt` заменён на собственную матрицу.
+
+### Если apt ругается на libdbus-1-3
+
+TrixiePup32 держит `libdbus-1-3` версии 1.16.2-2 своим репозиторием, а
+`libsdl2-dev` из trixie требует 1.16.6. `build_and_run.sh` уже обходит это через
+`apt-get -t trixie --allow-change-held-packages`, но если запускаете команды
+вручную:
+
+```sh
+apt-get -t trixie install -y --allow-change-held-packages \
+  libdbus-1-3 libdbus-1-dev
+apt-get -t trixie install -y --no-install-recommends \
+  build-essential pkg-config libsdl2-dev libgl1-mesa-dev
+```
 
 ## Управление
 
