@@ -1,8 +1,8 @@
 name: build-i386-release
 
-# Builds a real 32-bit i386 binary with a normal Debian toolchain and publishes
-# it as the `latest` GitHub Release. On TrixiePup32 the user then downloads one
-# ~100 KB file instead of several MB of .deb dev packages.
+# Builds a real 32-bit i386 binary in a Debian Trixie i386 container and
+# publishes it as the `latest` GitHub Release. On TrixiePup32 the user then
+# downloads one ~100 KB file instead of several MB of .deb dev packages.
 on:
   push:
     branches: [main]
@@ -17,22 +17,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install 32-bit toolchain
+      - name: Build i386 binary in Debian Trixie i386 container
         run: |
-          sudo dpkg --add-architecture i386
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq gcc-multilib make pkg-config \
-            libsdl2-dev:i386 libgl1-mesa-dev:i386
-
-      - name: Build i386 binary
-        env:
-          PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
-        run: |
-          make clean
-          make CC="gcc -m32" ARCH=i386 M32=1
-          file polystrike | grep -q 'ELF 32-bit.*Intel 80386' \
-            || { echo "build is not 32-bit i386"; exit 1; }
-          strip polystrike || true
+          docker run --rm --platform linux/386 \
+            -v "$PWD:/src" -w /src debian:trixie-slim sh -ec '
+              apt-get update -qq
+              apt-get install -y -qq gcc make pkg-config \
+                libsdl2-dev libgl1-mesa-dev
+              make clean
+              make
+              file polystrike | grep -q "ELF 32-bit.*Intel 80386" \
+                || { echo "build is not 32-bit i386"; exit 1; }
+              strip polystrike || true
+            '
           ls -lh polystrike
 
       - name: Publish to latest release

@@ -86,8 +86,9 @@ make clean
 make CC="gcc -m32" ARCH=i386
 ```
 
-Workflow `.github/workflows/release.yml` делает то же самое на каждом пуше в
-`main` и обновляет ассет в релизе `latest`.
+Workflow `.github/workflows/release.yml` на каждом пуше в `main` собирает то же
+самое в контейнере `debian:trixie-slim` (`--platform linux/386`) и обновляет
+ассет в релизе `latest`.
 
 ### Если apt ругается на libdbus-1-3
 
