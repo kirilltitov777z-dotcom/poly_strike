@@ -1,10 +1,23 @@
 CC      ?= gcc
 CFLAGS  ?= -std=gnu99 -O2 -Wall -Wextra -Isrc
 LDFLAGS ?=
+
+ARCH      := $(shell dpkg --print-architecture 2>/dev/null || echo i386)
+VENDOR    := $(CURDIR)/.vendor/root
+VENDOR_LIB := $(VENDOR)/usr/lib/$(ARCH)-linux-gnu
+
+# If apt could not resolve SDL2 (TrixiePup dbus pins), build_and_run.sh
+# extracts the .debs into .vendor/root. Use them automatically when present.
+ifneq ($(wildcard $(VENDOR)/usr/include/SDL2/SDL.h),)
+SDL_CFLAGS := -I$(VENDOR)/usr/include/SDL2
+SDL_LIBS   := -L$(VENDOR_LIB) -Wl,-rpath,$(VENDOR_LIB) -lSDL2
+else
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 2>/dev/null)
-CFLAGS  += $(SDL_CFLAGS)
-LDLIBS   = $(SDL_LIBS) -lGL -lm
+endif
+
+CFLAGS += $(SDL_CFLAGS)
+LDLIBS  = $(SDL_LIBS) -lGL -lm
 
 SRC  := $(wildcard src/*.c)
 OBJ  := $(SRC:.c=.o)

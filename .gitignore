@@ -1,3 +1,4 @@
 *.o
 poly_strike
 *.log
+.vendor/
