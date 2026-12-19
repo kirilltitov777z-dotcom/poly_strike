@@ -19,6 +19,9 @@ SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null)
 SDL_LIBS   := $(shell pkg-config --libs sdl2 2>/dev/null)
 endif
 
+# Debian multiarch keeps libc headers (sys/types.h etc.) here; Puppy's gcc
+# does not always search it by default.
+CFLAGS += -I/usr/include/$(ARCH)-linux-gnu
 CFLAGS += $(SDL_CFLAGS)
 LDLIBS  = $(SDL_LIBS) -lGL -lm
 
