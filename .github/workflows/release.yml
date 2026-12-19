@@ -22,7 +22,7 @@ jobs:
           docker run --rm --platform linux/386 \
             -v "$PWD:/src" -w /src debian:trixie-slim sh -ec '
               apt-get update -qq
-              apt-get install -y -qq gcc make pkg-config \
+              apt-get install -y -qq gcc make pkg-config file \
                 libsdl2-dev libgl1-mesa-dev
               make clean
               make
