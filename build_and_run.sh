@@ -5,6 +5,11 @@ set -e
 cd "$(dirname "$0")"
 
 install_debian() {
+    if [ -f /usr/include/SDL2/SDL.h ]; then
+        echo "  system SDL2 headers present — no download needed"
+        return 0
+    fi
+
     echo "  trying apt..."
     if apt-get install -y --no-install-recommends \
         build-essential pkg-config libsdl2-dev libgl1-mesa-dev; then
