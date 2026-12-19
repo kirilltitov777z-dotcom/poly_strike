@@ -77,4 +77,4 @@ make clean
 make
 
 echo "[3/3] run"
-./poly_strike
+./polystrike

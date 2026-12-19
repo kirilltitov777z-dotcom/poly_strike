@@ -48,7 +48,7 @@ chmod +x build_and_run.sh
 
 ```sh
 make
-./poly_strike
+./polystrike
 ```
 
 Зависимости: `gcc`, `make`, `pkg-config`, `libsdl2-dev`, `libgl1-mesa-dev`.

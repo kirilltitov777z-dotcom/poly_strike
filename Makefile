@@ -27,7 +27,7 @@ LDLIBS  = $(SDL_LIBS) -lGL -lm
 
 SRC  := $(wildcard src/*.c)
 OBJ  := $(SRC:.c=.o)
-TARGET := poly_strike
+TARGET := polystrike
 
 all: $(TARGET)
 
