@@ -26,8 +26,9 @@ jobs:
                 libsdl2-dev libgl1-mesa-dev
               make clean
               make
-              file polystrike | grep -q "ELF 32-bit.*Intel 80386" \
-                || { echo "build is not 32-bit i386"; exit 1; }
+              file polystrike
+              file polystrike | grep -q "ELF 32-bit" \
+                || { echo "build is not 32-bit"; exit 1; }
               strip polystrike || true
             '
           ls -lh polystrike

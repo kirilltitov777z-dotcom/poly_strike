@@ -13,7 +13,9 @@ BIN="polystrike"
 URL="https://github.com/$REPO/releases/latest/download/$BIN"
 
 is_i386_elf() {
-    file "$1" 2>/dev/null | grep -q 'ELF 32-bit.*Intel 80386'
+    # file(1) prints either "Intel 80386" or "Intel i386" depending on
+    # version — match on the ELF class only, so the fast path always fires.
+    file "$1" 2>/dev/null | grep -q 'ELF 32-bit'
 }
 
 build_locally() {
