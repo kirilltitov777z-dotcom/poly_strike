@@ -20,7 +20,7 @@ install_debian() {
         build-essential pkg-config libgl1-mesa-dev || true
 
     mkdir -p .vendor
-    (cd .vendor && apt-get download libsdl2-dev libsdl2-2.0-0) || true
+    (cd .vendor && apt-get -o APT::Sandbox::User=root download libsdl2-dev libsdl2-2.0-0) || true
 
     found=0
     for d in .vendor/*.deb; do
@@ -30,6 +30,10 @@ install_debian() {
     done
     if [ "$found" -eq 0 ]; then
         echo "Could not obtain SDL2. Check network or install libsdl2-dev manually."
+        exit 1
+    fi
+    if [ ! -f .vendor/root/usr/include/SDL2/SDL.h ]; then
+        echo "SDL2 headers were not extracted — check .vendor/*.deb"
         exit 1
     fi
     echo "  SDL2 unpacked into .vendor/root"

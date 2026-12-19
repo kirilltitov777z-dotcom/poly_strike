@@ -9,7 +9,8 @@ VENDOR_LIB := $(VENDOR)/usr/lib/$(ARCH)-linux-gnu
 # If apt could not resolve SDL2 (TrixiePup dbus pins), build_and_run.sh
 # extracts the .debs into .vendor/root. Use them automatically when present.
 ifneq ($(wildcard $(VENDOR)/usr/include/SDL2/SDL.h),)
-SDL_CFLAGS := -I$(VENDOR)/usr/include/SDL2
+# sources use <SDL2/SDL.h>, so the parent include dir is what matters
+SDL_CFLAGS := -I$(VENDOR)/usr/include
 SDL_LIBS   := -L$(VENDOR_LIB) -Wl,-rpath,$(VENDOR_LIB) -lSDL2
 else
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null)
