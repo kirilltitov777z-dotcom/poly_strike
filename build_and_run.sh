@@ -12,7 +12,7 @@ install_debian() {
 
     echo "  trying apt..."
     if apt-get install -y --no-install-recommends \
-        build-essential pkg-config libsdl2-dev libgl1-mesa-dev; then
+        build-essential pkg-config libc6-dev libsdl2-dev libgl1-mesa-dev; then
         return 0
     fi
 
@@ -31,7 +31,10 @@ install_debian() {
     VLIB=".vendor/root/usr/lib/${ARCH}-linux-gnu"
     mkdir -p .vendor "$VLIB"
 
-    (cd .vendor && apt-get -o APT::Sandbox::User=root download libsdl2-dev) || true
+    # libc6-dev + linux-libc-dev give sys/types.h and crt objects; Puppy's
+    # build-essential meta does not always pull them in.
+    (cd .vendor && apt-get -o APT::Sandbox::User=root download \
+        libsdl2-dev libc6-dev linux-libc-dev) || true
 
     found=0
     for d in .vendor/*.deb; do
@@ -42,6 +45,11 @@ install_debian() {
     if [ "$found" -eq 0 ] || [ ! -f .vendor/root/usr/include/SDL2/SDL.h ]; then
         echo "Could not obtain SDL2 headers. Check network or install libsdl2-dev manually."
         exit 1
+    fi
+    if [ ! -f ".vendor/root/usr/include/${ARCH}-linux-gnu/sys/types.h" ]; then
+        echo "  libc headers missing — downloading libc6-dev"
+        (cd .vendor && apt-get -o APT::Sandbox::User=root download libc6-dev linux-libc-dev) || true
+        for d in .vendor/*.deb; do dpkg-deb -x "$d" .vendor/root; done
     fi
 
     if [ -e "$SYSLIB" ]; then
