@@ -1,8 +1,36 @@
 #!/bin/sh
 # Poly Strike — one-shot build & run for Puppy Linux TrixiePup32-Retro.
 # Runs as root: no sudo anywhere.
+#
+# Fast path: grab the ready-made 32-bit binary from the GitHub release
+# (~100 KB, no apt, no dev packages, no .deb downloads). Fall back to a
+# local build when there's no network or you force it with INSTALL=local.
 set -e
 cd "$(dirname "$0")"
+
+REPO="kirilltitov777z-dotcom/poly_strike"
+BIN="polystrike"
+URL="https://github.com/$REPO/releases/latest/download/$BIN"
+
+is_i386_elf() {
+    file "$1" 2>/dev/null | grep -q 'ELF 32-bit.*Intel 80386'
+}
+
+build_locally() {
+    echo "[dep] installing build dependencies locally"
+    if command -v apt-get >/dev/null 2>&1; then
+        apt-get update || true
+        install_debian
+    elif command -v apk >/dev/null 2>&1; then
+        apk add --no-cache build-base pkgconf sdl2-dev mesa-dev
+    else
+        echo "Install gcc, make, pkg-config, SDL2 and Mesa GL development headers manually."
+    fi
+
+    echo "[make] compiling"
+    make clean
+    make
+}
 
 install_debian() {
     if [ -f /usr/include/SDL2/SDL.h ]; then
@@ -62,19 +90,25 @@ install_debian() {
     echo "  SDL2 unpacked into .vendor/root ($(du -sh .vendor 2>/dev/null | cut -f1))"
 }
 
-echo "[1/3] dependencies"
-if command -v apt-get >/dev/null 2>&1; then
-    apt-get update || true
-    install_debian
-elif command -v apk >/dev/null 2>&1; then
-    apk add --no-cache build-base pkgconf sdl2-dev mesa-dev
+echo "[1/3] binary"
+if [ "$INSTALL" = "local" ]; then
+    build_locally
+elif is_i386_elf "./$BIN"; then
+    echo "  готовый i386-бинарник уже лежит рядом — ничего не качаем"
 else
-    echo "Install gcc, make, pkg-config, SDL2 and Mesa GL development headers manually."
+    rm -f "$BIN.new"
+    if command -v curl >/dev/null 2>&1 && \
+       curl -fsSL --max-time 120 -o "$BIN.new" "$URL" && \
+       is_i386_elf "$BIN.new"; then
+        mv "$BIN.new" "$BIN"
+        chmod +x "$BIN"
+        echo "  скачано готовое: $(du -h "$BIN" | cut -f1) — без apt и dev-пакетов"
+    else
+        rm -f "$BIN.new"
+        echo "  готового бинарника нет (нет сети или релиза) — собираю локально"
+        build_locally
+    fi
 fi
 
-echo "[2/3] make"
-make clean
-make
-
 echo "[3/3] run"
-./polystrike
+./"$BIN"

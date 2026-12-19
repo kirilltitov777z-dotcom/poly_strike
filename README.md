@@ -34,15 +34,37 @@ Blinn-Phong specular). **Никаких внешних ассетов**: вся 
   карту), туман, frustum-отсечение через OpenGL, жёсткий кап 60 FPS с frame pacing
   через SDL_Delay, опциональный vsync, бюджет <15k треугольников и <100 draw calls.
 
-## Сборка и запуск
+## Быстрый старт (самая лёгкая загрузка)
+
+На TrixiePup32 не надо ничего ставить и собирать — GitHub Actions уже собрал
+готовый 32-битный бинарник и держит его в релизе `latest`. Скачивается один
+файл ~100 КБ вместо нескольких МБ .deb-пакетов:
 
 ```sh
+git clone https://github.com/kirilltitov777z-dotcom/poly_strike.git
+cd poly_strike
 chmod +x build_and_run.sh
 ./build_and_run.sh
 ```
 
-Скрипт сам ставит зависимости (apt на Debian/TrixiePup32, apk на Alpine),
-собирает `make` и запускает игру. Всё от root — `sudo` не нужен.
+`build_and_run.sh` сначала тянет готовый `polystrike` из
+`https://github.com/kirilltitov777z-dotcom/poly_strike/releases/latest/download/polystrike`,
+проверяет, что это действительно 32-битный ELF, и сразу запускает. `apt` не
+вызывается вообще. Если сети нет — сам откатывается к локальной сборке.
+
+Только готовый бинарник без клона репозитория:
+
+```sh
+curl -fL -O https://github.com/kirilltitov777z-dotcom/poly_strike/releases/latest/download/polystrike
+chmod +x polystrike
+./polystrike
+```
+
+Принудительная локальная сборка (исключить скачивание бинарника):
+
+```sh
+INSTALL=local ./build_and_run.sh
+```
 
 Ручная сборка:
 
@@ -53,6 +75,19 @@ make
 
 Зависимости: `gcc`, `make`, `pkg-config`, `libsdl2-dev`, `libgl1-mesa-dev`.
 GLU не нужен — `gluLookAt` заменён на собственную матрицу.
+
+### Сборка 32-битного бинарника на x86_64 (как в GitHub Actions)
+
+```sh
+sudo dpkg --add-architecture i386
+sudo apt-get update
+sudo apt-get install -y gcc-multilib libsdl2-dev:i386 libgl1-mesa-dev:i386
+make clean
+make CC="gcc -m32" ARCH=i386
+```
+
+Workflow `.github/workflows/release.yml` делает то же самое на каждом пуше в
+`main` и обновляет ассет в релизе `latest`.
 
 ### Если apt ругается на libdbus-1-3
 

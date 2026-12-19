@@ -1,0 +1,47 @@
+name: build-i386-release
+
+# Builds a real 32-bit i386 binary with a normal Debian toolchain and publishes
+# it as the `latest` GitHub Release. On TrixiePup32 the user then downloads one
+# ~100 KB file instead of several MB of .deb dev packages.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install 32-bit toolchain
+        run: |
+          sudo dpkg --add-architecture i386
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq gcc-multilib make pkg-config \
+            libsdl2-dev:i386 libgl1-mesa-dev:i386
+
+      - name: Build i386 binary
+        env:
+          PKG_CONFIG_LIBDIR: /usr/lib/i386-linux-gnu/pkgconfig:/usr/share/pkgconfig
+        run: |
+          make clean
+          make CC="gcc -m32" ARCH=i386 M32=1
+          file polystrike | grep -q 'ELF 32-bit.*Intel 80386' \
+            || { echo "build is not 32-bit i386"; exit 1; }
+          strip polystrike || true
+          ls -lh polystrike
+
+      - name: Publish to latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release delete latest -y --cleanup-tag >/dev/null 2>&1 || true
+          git tag -d latest >/dev/null 2>&1 || true
+          gh release create latest ./polystrike \
+            --title "Poly Strike — готовый бинарник i386" \
+            --notes "Готовый 32-битный бинарник для TrixiePup32-Retro (Puppy Linux, i386). Скачай polystrike и запусти: ./polystrike. Никаких dev-пакетов, apt и .deb-загрузок. Исходники собираются по README."

@@ -23,6 +23,16 @@ endif
 # does not always search it by default.
 CFLAGS += -I/usr/include/$(ARCH)-linux-gnu
 CFLAGS += $(SDL_CFLAGS)
+
+# GitHub Actions builds a real 32-bit i386 binary with `gcc -m32` (see
+# .github/workflows/release.yml). Opt in with M32=1 — a plain local `make`
+# must stay architecture-neutral (dpkg on the phone may report i386 while
+# the compiler itself is aarch64).
+ifneq ($(M32),)
+CFLAGS  += -m32
+LDFLAGS += -m32
+endif
+
 LDLIBS  = $(SDL_LIBS) -lGL -lm
 
 SRC  := $(wildcard src/*.c)
