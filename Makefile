@@ -33,6 +33,7 @@ $(TARGET): $(OBJ)
 	$(CC) $(CFLAGS) -c -o $@ $<
 
 clean:
-	rm -f $(OBJ) $(TARGET)
+	rm -f $(OBJ)
+	@if [ -f $(TARGET) ]; then rm -f $(TARGET); fi
 
 .PHONY: all clean

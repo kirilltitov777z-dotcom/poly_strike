@@ -19,8 +19,14 @@ install_debian() {
     apt-get install -y --no-install-recommends --allow-change-held-packages \
         build-essential pkg-config libgl1-mesa-dev || true
 
-    mkdir -p .vendor
-    (cd .vendor && apt-get -o APT::Sandbox::User=root download libsdl2-dev libsdl2-2.0-0) || true
+    # Only the -dev package is needed (1.1 MB instead of 1.8 MB): its
+    # libSDL2.so symlink is repointed at the SDL2 runtime already on Puppy.
+    ARCH=$(dpkg --print-architecture 2>/dev/null || echo i386)
+    SYSLIB="/usr/lib/${ARCH}-linux-gnu/libSDL2-2.0.so.0"
+    VLIB=".vendor/root/usr/lib/${ARCH}-linux-gnu"
+    mkdir -p .vendor "$VLIB"
+
+    (cd .vendor && apt-get -o APT::Sandbox::User=root download libsdl2-dev) || true
 
     found=0
     for d in .vendor/*.deb; do
@@ -28,15 +34,19 @@ install_debian() {
         dpkg-deb -x "$d" .vendor/root
         found=1
     done
-    if [ "$found" -eq 0 ]; then
-        echo "Could not obtain SDL2. Check network or install libsdl2-dev manually."
+    if [ "$found" -eq 0 ] || [ ! -f .vendor/root/usr/include/SDL2/SDL.h ]; then
+        echo "Could not obtain SDL2 headers. Check network or install libsdl2-dev manually."
         exit 1
     fi
-    if [ ! -f .vendor/root/usr/include/SDL2/SDL.h ]; then
-        echo "SDL2 headers were not extracted — check .vendor/*.deb"
-        exit 1
+
+    if [ -e "$SYSLIB" ]; then
+        ln -sfn "$SYSLIB" "$VLIB/libSDL2.so"
+    else
+        echo "  SDL2 runtime missing — fetching it too"
+        (cd .vendor && apt-get -o APT::Sandbox::User=root download libsdl2-2.0-0) || true
+        for d in .vendor/*.deb; do dpkg-deb -x "$d" .vendor/root; done
     fi
-    echo "  SDL2 unpacked into .vendor/root"
+    echo "  SDL2 unpacked into .vendor/root ($(du -sh .vendor 2>/dev/null | cut -f1))"
 }
 
 echo "[1/3] dependencies"
