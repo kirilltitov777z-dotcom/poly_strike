@@ -1,6 +1,6 @@
 CC      ?= gcc
 CFLAGS  ?= -std=gnu99 -O2 -Isrc
-LDFLAGS ?=
+LDFLAGS ?= -L/usr/lib/$(ARCH)-linux-gnu
 
 ARCH      := $(shell dpkg --print-architecture 2>/dev/null || echo i386)
 VENDOR    := $(CURDIR)/.vendor/root
